@@ -11,12 +11,22 @@ WORKDIR /app
 RUN apk add --no-cache libc6-compat openssl
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-# Images du site (Pexels, libres de droits) téléchargées au build si absentes
-RUN apk add --no-cache curl && mkdir -p public/images && \
-  for pair in "hero 4488641 1920" "moteur 3807277 900" "freinage 3806288 900" "suspension 6870328 900" "pneus-jantes 6870325 900" "interieur 10187158 900"; do \
+# Images du site téléchargées au build si absentes (URLs sources stables)
+RUN apk add --no-cache curl && mkdir -p public/images/pieces && \
+  for pair in "hero 4488641 1920" "moteur 3807277 900" "freinage 4022545 900" "pneus-jantes 6870325 900" "interieur 10187158 900"; do \
     set -- $pair; \
     [ -s "public/images/$1.jpg" ] || curl -fsSL "https://images.pexels.com/photos/$2/pexels-photo-$2.jpeg?auto=compress&cs=tinysrgb&w=$3" -o "public/images/$1.jpg"; \
-  done
+  done && \
+  dl() { [ -s "$1" ] || curl -fsSL -A "Mozilla/5.0" "$2" -o "$1"; }; \
+  dl public/images/suspension.jpg "https://suspensionhq.com/wp-content/uploads/2024/05/coil-spring-replacement-cost-768x432.jpg" && \
+  dl public/images/pieces/phare-208.jpg "https://krik.bg/storage/li/11cfff/b977300a4e7495913128d9e72b11/lyava-predna-farove-peugeot-208-i-eu-org-komplekt-bez-defekti_13.jpg" && \
+  dl public/images/pieces/alternateur-clio.jpg "https://5.imimg.com/data5/SELLER/Default/2025/9/547831200/KT/SD/TE/143634467/automotive-alternator-500x500.jpg" && \
+  dl public/images/pieces/demarreur-308.jpg "https://www.metavparts.com.au/assets/alt_4/METAV7836.jpg" && \
+  dl public/images/pieces/amortisseur-captur.jpg "https://img.gh-parts.eu/ebay/mini/pcs/GH-304325-3.JPG" && \
+  dl public/images/pieces/plaquettes-3008.jpg "https://evaccessories.co.uk/wp-content/uploads/2023/11/Brake-Pads-730x450-1.jpg" && \
+  dl public/images/pieces/embrayage-megane.jpg "https://sc04.alicdn.com/kf/Ha2d114cc96c443f98889e29810f8dbf4L/OEM-9181056-Clutch-Disc-Clutch-pressure.jpg" && \
+  dl public/images/pieces/retroviseur-c3.jpg "https://ae04.alicdn.com/kf/Sc41380c3728b4c36a45392077bda5e7bt.jpg" && \
+  dl public/images/pieces/jante-duster.jpg "https://cdn.autostyle.co.za/wp-content/uploads/2025/01/14143840/7390-17.jpg"
 # Variables publiques figées au build (surchageables via --build-arg / compose)
 ARG NEXT_PUBLIC_STORE_NAME="Matar Pièces Auto"
 ARG NEXT_PUBLIC_SITE_URL="http://localhost:3000"

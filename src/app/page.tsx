@@ -24,7 +24,7 @@ export default async function HomePage() {
         <div className="relative px-5 py-16 sm:px-10 sm:py-24 lg:py-28">
           <p className="eyebrow rise">Pièces neuves &amp; occasion · Sénégal</p>
           <h1 className="rise rise-1 mt-3 max-w-2xl text-4xl font-black leading-[1.05] text-white sm:text-6xl">
-            La bonne pièce, <span className="text-amber-400">au bon prix</span>, sans perdre de temps.
+            La bonne pièce, <span className="text-amber-400">au bon prix</span>, sans perdre de temps
           </h1>
           <p className="rise rise-2 mt-4 max-w-xl text-base text-zinc-200 sm:text-lg">
             Trouvez la pièce compatible avec votre véhicule, commandez en ligne,
