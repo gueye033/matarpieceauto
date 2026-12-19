@@ -1,0 +1,55 @@
+# Matar Pièces Auto — production sur serveur unique (ex. Oracle + Caddy)
+# 1. cp .env.production.example .env.production  puis remplir les secrets
+# 2. docker compose --env-file .env.production up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-matarpieceauto}
+      POSTGRES_USER: ${POSTGRES_USER:-matar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans .env.production}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-matar} -d ${POSTGRES_DB:-matarpieceauto}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_STORE_NAME: ${NEXT_PUBLIC_STORE_NAME:-Matar Pièces Auto}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+        NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-221778374099}
+        NEXT_PUBLIC_PHONE: ${NEXT_PUBLIC_PHONE:-+221 77 837 40 99}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-matar}:${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans .env.production}@db:5432/${POSTGRES_DB:-matarpieceauto}?schema=public
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Définir ADMIN_EMAIL dans .env.production}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Définir ADMIN_PASSWORD dans .env.production}
+      SESSION_SECRET: ${SESSION_SECRET:?Définir SESSION_SECRET dans .env.production}
+      NEXT_PUBLIC_STORE_NAME: ${NEXT_PUBLIC_STORE_NAME:-Matar Pièces Auto}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-221778374099}
+      NEXT_PUBLIC_PHONE: ${NEXT_PUBLIC_PHONE:-+221 77 837 40 99}
+    ports:
+      # Derrière Caddy sur le même serveur, on peut restreindre à 127.0.0.1
+      - "${APP_PORT:-3000}:3000"
+    volumes:
+      - uploads:/app/public/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+
+volumes:
+  db-data:
+  uploads:

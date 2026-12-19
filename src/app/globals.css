@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+body { background: #09090b; color: #fafafa; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+input, select, textarea { color-scheme: dark; }
+.field { @apply w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-zinc-50 outline-none focus:border-amber-400; }
+.label { @apply mb-1 block text-sm font-medium text-zinc-300; }
+.btn-gold { @apply rounded-full bg-amber-400 px-5 py-2.5 font-semibold text-zinc-950 transition hover:bg-amber-300 disabled:opacity-40; }
+.btn-ghost { @apply rounded-full border border-zinc-700 px-5 py-2.5 font-semibold text-zinc-100 transition hover:border-amber-400 hover:text-amber-300; }

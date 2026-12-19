@@ -1,0 +1,209 @@
+// G'STORE — schéma PostgreSQL (phase 1)
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  VENDEUR
+  CLIENT
+}
+
+enum ProductCondition {
+  NEUF
+  OCCASION
+}
+
+enum ProductStatus {
+  DISPONIBLE
+  EPUISE
+  INDISPONIBLE
+}
+
+enum OrderStatus {
+  EN_ATTENTE // créée, en attente de confirmation (WhatsApp/téléphone) — aucun paiement en ligne en phase 1
+  CONFIRMEE
+  PREPAREE
+  LIVREE
+  ANNULEE
+}
+
+enum PaymentStatus {
+  EN_ATTENTE
+  PAYE
+  ECHOUE
+  REMBOURSE
+}
+
+enum StockMovementType {
+  ENTREE
+  SORTIE
+  VENTE
+  AJUSTEMENT
+  RETOUR
+}
+
+enum RequestStatus {
+  NOUVELLE
+  EN_COURS
+  TRAITEE
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  // Hash du mot de passe (jamais en clair). En phase 1, l'admin se connecte via
+  // ADMIN_EMAIL / ADMIN_PASSWORD ; cette table prépare les comptes vendeurs/clients.
+  passwordHash String?
+  role         Role     @default(CLIENT)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  name     String
+  slug     String    @unique
+  products Product[]
+}
+
+model VehicleBrand {
+  id     String         @id @default(cuid())
+  name   String         @unique
+  slug   String         @unique
+  models VehicleModel[]
+}
+
+model VehicleModel {
+  id              String                 @id @default(cuid())
+  name            String
+  slug            String
+  brandId         String
+  brand           VehicleBrand           @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  compatibilities ProductCompatibility[]
+
+  @@unique([brandId, slug])
+}
+
+model Product {
+  id              String                 @id @default(cuid())
+  name            String
+  slug            String                 @unique
+  sku             String                 @unique
+  description     String                 @default("")
+  // Prix en francs CFA, entier (pas de centimes)
+  priceFcfa       Int
+  condition       ProductCondition       @default(NEUF)
+  stock           Int                    @default(0)
+  lowStockAlert   Int                    @default(2)
+  status          ProductStatus          @default(DISPONIBLE)
+  categoryId      String
+  category        Category               @relation(fields: [categoryId], references: [id])
+  images          ProductImage[]
+  compatibilities ProductCompatibility[]
+  orderItems      OrderItem[]
+  stockMovements  StockMovement[]
+  requests        CustomerRequest[]
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+
+  @@index([categoryId])
+  @@index([status])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  url       String
+  alt       String  @default("")
+  isMain    Boolean @default(false)
+  sortOrder Int     @default(0)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductCompatibility {
+  id        String       @id @default(cuid())
+  productId String
+  product   Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  modelId   String
+  model     VehicleModel @relation(fields: [modelId], references: [id], onDelete: Cascade)
+  yearFrom  Int?
+  yearTo    Int?
+
+  @@unique([productId, modelId, yearFrom, yearTo])
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  reference     String      @unique
+  customerName  String
+  customerPhone String
+  customerEmail String?
+  city          String
+  address       String?
+  deliveryMode  String      @default("retrait") // retrait | livraison
+  note          String?
+  status        OrderStatus @default(EN_ATTENTE)
+  totalFcfa     Int
+  items         OrderItem[]
+  payments      Payment[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model OrderItem {
+  id            String  @id @default(cuid())
+  orderId       String
+  order         Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId     String
+  product       Product @relation(fields: [productId], references: [id])
+  productName   String
+  sku           String
+  unitPriceFcfa Int
+  quantity      Int
+}
+
+model Payment {
+  id          String        @id @default(cuid())
+  orderId     String
+  order       Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider    String        @default("a_la_confirmation") // futur : "wave"
+  status      PaymentStatus @default(EN_ATTENTE)
+  amountFcfa  Int
+  providerRef String?       @unique
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model StockMovement {
+  id            String            @id @default(cuid())
+  productId     String
+  product       Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  type          StockMovementType
+  quantity      Int // signé : + entrée, - sortie/vente
+  stockAfter    Int
+  reason        String?
+  orderId       String?
+  createdAt     DateTime          @default(now())
+
+  @@index([productId, createdAt])
+}
+
+model CustomerRequest {
+  id          String        @id @default(cuid())
+  name        String
+  phone       String
+  email       String?
+  message     String
+  vehicle     String?
+  productId   String?
+  product     Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+  status      RequestStatus @default(NOUVELLE)
+  createdAt   DateTime      @default(now())
+}
