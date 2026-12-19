@@ -11,7 +11,7 @@ export default async function HomePage() {
   let dbError = false;
   try { products = await listProducts({ onlyAvailable: true }); } catch { dbError = true; }
   const wa = whatsappLink("Bonjour, je cherche une pièce automobile. Pouvez-vous m'aider ?");
-  const phone = process.env.NEXT_PUBLIC_PHONE ?? "+221 77 837 40 99";
+  const phone = process.env.NEXT_PUBLIC_PHONE ?? "+221 77 949 35 08";
 
   return (
     <div className="space-y-16 pb-4">

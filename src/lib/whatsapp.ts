@@ -1,11 +1,11 @@
 /**
- * Numéro WhatsApp professionnel sénégalais confirmé : +221 77 837 40 99.
+ * Numéro WhatsApp professionnel sénégalais confirmé : +221 77 949 35 08.
  * Configurable via NEXT_PUBLIC_WHATSAPP_NUMBER (format international sans +) ;
  * variable vide = bouton WhatsApp masqué.
  */
 export function whatsappNumber(): string | null {
   const raw = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
-  const n = (raw === undefined ? "221778374099" : raw).replace(/\D/g, "");
+  const n = (raw === undefined ? "221779493508" : raw).replace(/\D/g, "");
   return n.length >= 9 ? n : null;
 }
 

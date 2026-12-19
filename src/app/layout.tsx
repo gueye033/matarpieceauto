@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const wa = whatsappLink("Bonjour, je cherche une pièce automobile.");
-  const phone = process.env.NEXT_PUBLIC_PHONE ?? "+221 77 837 40 99";
+  const phone = process.env.NEXT_PUBLIC_PHONE ?? "+221 77 949 35 08";
   return (
     <html lang="fr">
       <body>

@@ -11,7 +11,7 @@ est prête pour brancher Wave ensuite. Le catalogue livré est un **seed de
 démonstration clairement étiqueté `[EXEMPLE]`**, à remplacer par les vraies pièces.
 
 - Nom affiché : **Matar Pièces Auto** (configurable, `NEXT_PUBLIC_STORE_NAME`)
-- WhatsApp / téléphone : **+221 77 837 40 99** (configurable, voir ci-dessous)
+- WhatsApp / téléphone : **+221 77 949 35 08** (configurable, voir ci-dessous)
 
 ## Stack et architecture
 
@@ -104,9 +104,9 @@ Voir `.env.example`. Principales :
 - `NEXT_PUBLIC_STORE_NAME` — nom affiché (défaut : Matar Pièces Auto).
 - `NEXT_PUBLIC_SITE_URL` — URL publique (SEO/sitemap).
 - `NEXT_PUBLIC_WHATSAPP_NUMBER` — numéro WhatsApp au format international
-  sans `+` (défaut documenté : `221778374099`, soit +221 77 837 40 99).
+  sans `+` (défaut documenté : `221779493508`, soit +221 77 949 35 08).
   Vide = boutons WhatsApp masqués proprement.
-- `NEXT_PUBLIC_PHONE` — téléphone affiché (défaut : +221 77 837 40 99).
+- `NEXT_PUBLIC_PHONE` — téléphone affiché (défaut : +221 77 949 35 08).
 - `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET` — accès admin.
 
 ## Photos
