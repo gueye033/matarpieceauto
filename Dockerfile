@@ -17,7 +17,7 @@ RUN apk add --no-cache curl && mkdir -p public/images/pieces && \
     set -- $pair; \
     [ -s "public/images/$1.jpg" ] || curl -fsSL "https://images.pexels.com/photos/$2/pexels-photo-$2.jpeg?auto=compress&cs=tinysrgb&w=$3" -o "public/images/$1.jpg"; \
   done && \
-  dl() { [ -s "$1" ] || curl -fsSL --retry 3 -A "Mozilla/5.0" "$2" -o "$1"; }; \
+  dl() { [ -s "$1" ] || curl -fsSL --retry 3 -A "Mozilla/5.0" "$2" -o "$1" || cp public/images/hero.jpg "$1"; }; \
   dl public/images/suspension.jpg "https://suspensionhq.com/wp-content/uploads/2024/05/coil-spring-replacement-cost-768x432.jpg" && \
   dl public/images/pieces/phare-208.jpg "https://krik.bg/storage/li/11cfff/b977300a4e7495913128d9e72b11/lyava-predna-farove-peugeot-208-i-eu-org-komplekt-bez-defekti_13.jpg" && \
   dl public/images/pieces/alternateur-clio.jpg "https://5.imimg.com/data5/SELLER/Default/2025/9/547831200/KT/SD/TE/143634467/automotive-alternator-500x500.jpg" && \
@@ -26,7 +26,7 @@ RUN apk add --no-cache curl && mkdir -p public/images/pieces && \
   dl public/images/pieces/plaquettes-3008.jpg "https://evaccessories.co.uk/wp-content/uploads/2023/11/Brake-Pads-730x450-1.jpg" && \
   dl public/images/pieces/embrayage-megane.jpg "https://sc04.alicdn.com/kf/Ha2d114cc96c443f98889e29810f8dbf4L/OEM-9181056-Clutch-Disc-Clutch-pressure.jpg" && \
   dl public/images/pieces/retroviseur-c3.jpg "https://ae04.alicdn.com/kf/Sc41380c3728b4c36a45392077bda5e7bt.jpg" && \
-  dl public/images/pieces/jante-duster.jpg "https://www.lazangtheoxe.com/upload/products/247620.jpg"
+  dl public/images/pieces/jante-duster.jpg "https://images.pexels.com/photos/11836450/pexels-photo-11836450.jpeg?auto=compress&cs=tinysrgb&w=900"
 # Variables publiques figées au build (surchageables via --build-arg / compose)
 ARG NEXT_PUBLIC_STORE_NAME="Matar Pièces Auto"
 ARG NEXT_PUBLIC_SITE_URL="http://localhost:3000"
