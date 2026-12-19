@@ -134,7 +134,7 @@ async function main() {
       description:
         "Jeu de 4 plaquettes de frein avant neuves pour Peugeot 3008, avec témoins d'usure. Pose possible à l'atelier.",
       priceFcfa: 30000, condition: "NEUF", stock: 10,
-      category: "freinage", image: "/images/pieces/plaquettes-3008.jpg",
+      category: "freinage", image: "/uploads/pieces/plaquettes-3008.jpg",
       compat: [
         { model: "Peugeot 3008", yearFrom: 2016, yearTo: 2023 },
         { model: "Peugeot 308", yearFrom: 2013, yearTo: 2021 },
