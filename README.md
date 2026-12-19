@@ -130,29 +130,35 @@ et `.env.production.example` (sans aucun secret réel).
 Même principe que l'autre site déjà hébergé chez Oracle : un conteneur par
 service, Caddy en façade pour le HTTPS.
 
-1. Sur le serveur, cloner le dépôt puis :
-   ```bash
-   cp .env.production.example .env.production
-   # remplir POSTGRES_PASSWORD, ADMIN_EMAIL, ADMIN_PASSWORD, SESSION_SECRET
-   # (secrets : openssl rand -hex 32) et NEXT_PUBLIC_SITE_URL avec le vrai domaine
-   docker compose --env-file .env.production up -d --build
-   ```
-   Le schéma PostgreSQL est appliqué au démarrage (`prisma db push`).
-   Les données vivent dans les volumes `db-data` (base) et `uploads` (photos).
-2. Ajouter un bloc Caddy pour un sous-domaine (ex. `boutique.<domaine>`)
-   pointant vers l'application, puis recharger Caddy :
-   ```caddyfile
-   boutique.example.com {
-       reverse_proxy 127.0.0.1:3000
-   }
-   ```
-   Avec `APP_PORT=3000` et, si Caddy tourne sur le même serveur, restreindre
-   le port publié à `127.0.0.1` dans `docker-compose.yml`.
-3. Pointer le DNS du sous-domaine vers l'IP du serveur ; Caddy obtient le
-   certificat HTTPS automatiquement.
-4. Sauvegardes : planifier un `pg_dump` régulier du conteneur `db` et une
-   copie du volume `uploads`.
-5. Mises à jour : `git pull && docker compose --env-file .env.production up -d --build`.
+**Installation en une commande** (à lancer une fois sur le serveur, en SSH) :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/gueye033/matarpieceauto/main/deploy/oracle-install.sh | sudo bash
+```
+
+Le script `deploy/oracle-install.sh` est idempotent (relançable sans danger)
+et prudent vis-à-vis de l'autre site déjà servi par Caddy. Il installe
+git/docker si besoin, clone ou met à jour le code dans `/opt/matarpieceauto`,
+génère `.env.production` avec des secrets aléatoires (jamais commités),
+démarre l'application + PostgreSQL, ajoute les pièces d'exemple si la base
+est vide, puis ajoute le bloc Caddy
+`matarpieceauto.129-151-227-155.sslip.io` (sauvegarde du Caddyfile avant
+modification, validation, rechargement ; si Caddy est introuvable, il affiche
+le bloc à ajouter sans rien écraser). L'application n'écoute que sur
+`127.0.0.1:3100`, derrière Caddy.
+
+⚠️ **Notez le mot de passe administrateur affiché à la fin de l'installation**
+(il n'est affiché qu'une fois ; il reste lisible par root dans
+`/opt/matarpieceauto/.env.production`).
+
+Options : `ADMIN_EMAIL=vous@exemple.com` pour l'e-mail admin,
+`ENABLE_AUTO_UPDATE=1` pour activer la mise à jour automatique toutes les
+5 minutes (désactivée par défaut), par exemple :
+`curl -fsSL …/oracle-install.sh | sudo ENABLE_AUTO_UPDATE=1 bash`.
+
+Ensuite : sauvegardes par `pg_dump` régulier du conteneur `db` et copie du
+volume `uploads` ; mise à jour manuelle par
+`cd /opt/matarpieceauto && git pull && docker compose --env-file .env.production up -d --build`.
 
 ### Route B — Hébergeur managé
 
