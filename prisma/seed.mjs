@@ -7,6 +7,9 @@
  * sont masquées (statut INDISPONIBLE) pour ne plus apparaître en boutique.
  */
 import { PrismaClient } from "@prisma/client";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { PIECES_IMAGES } from "./pieces-images.mjs";
 
 const prisma = new PrismaClient();
 
@@ -19,24 +22,34 @@ const slugify = (s) =>
     .replace(/^-|-$/g, "");
 
 async function main() {
+  // Photos des pièces réelles : écrites dans le volume uploads servi par le site.
+  const uploadsDir = path.join(process.cwd(), "public", "uploads", "pieces");
+  await mkdir(uploadsDir, { recursive: true });
+  for (const [name, b64] of Object.entries(PIECES_IMAGES)) {
+    await writeFile(path.join(uploadsDir, `${name}.jpg`), Buffer.from(b64, "base64"));
+  }
   const categories = [
     { name: "Moteur", slug: "moteur" },
     { name: "Freinage", slug: "freinage" },
     { name: "Suspension", slug: "suspension" },
     { name: "Pneus et jantes", slug: "pneus-jantes" },
     { name: "Intérieur", slug: "interieur" },
+    { name: "Filtres", slug: "filtres" },
+    { name: "Éclairage et audio", slug: "eclairage-audio" },
+    { name: "Huiles et liquides", slug: "huiles-liquides" },
   ];
   for (const c of categories)
     await prisma.category.upsert({ where: { slug: c.slug }, update: c, create: c });
 
   const vehicles = {
-    Peugeot: ["208", "308", "3008"],
+    Peugeot: ["208", "307", "308", "3008", "405", "406", "408", "505"],
     Renault: ["Clio", "Mégane", "Captur"],
     "Citroën": ["C3", "C4"],
     Dacia: ["Duster", "Sandero"],
     Toyota: ["Corolla", "RAV4", "Hilux"],
     Hyundai: ["Accent", "Tucson"],
-    Mercedes: ["Classe C", "Classe E"],
+    Mercedes: ["Classe C", "Classe E", "190", "250"],
+    Mitsubishi: ["Pajero", "L200"],
   };
   const modelIds = {};
   for (const [brand, models] of Object.entries(vehicles)) {
@@ -168,6 +181,110 @@ async function main() {
     },
   ];
 
+  // Pièces réelles vendues par l'atelier (liste fournie le 2026-12-19).
+  // Prix d'appel à ajuster par le vendeur dans l'admin.
+  const img = (n) => `/uploads/pieces/${n}.jpg`;
+  pieces.push(
+    { name: "Tirant de direction Peugeot 307 / 308", slug: "tirant-direction-peugeot-307-308", sku: "TIR-307-101",
+      description: "Tirant (rotule axiale) de direction neuf pour Peugeot 307 et 308. Vendu à l'unité, parallélisme recommandé après pose.",
+      priceFcfa: 15000, condition: "NEUF", stock: 8, category: "suspension", image: img("tirant-307-308"),
+      compat: [{ model: "Peugeot 307", yearFrom: 2001, yearTo: 2008 }, { model: "Peugeot 308", yearFrom: 2007, yearTo: 2021 }] },
+    { name: "Plaquettes de frein avant Peugeot 307 / 308", slug: "plaquettes-frein-avant-peugeot-307-308", sku: "PLA-307AV-102",
+      description: "Jeu de 4 plaquettes de frein avant neuves pour Peugeot 307 et 308, avec témoins d'usure.",
+      priceFcfa: 20000, condition: "NEUF", stock: 12, category: "freinage", image: img("plaquettes-avant-307-308"),
+      compat: [{ model: "Peugeot 307", yearFrom: 2001, yearTo: 2008 }, { model: "Peugeot 308", yearFrom: 2007, yearTo: 2021 }] },
+    { name: "Plaquettes de frein arrière Peugeot 307 / 308", slug: "plaquettes-frein-arriere-peugeot-307-308", sku: "PLA-307AR-103",
+      description: "Jeu de 4 plaquettes de frein arrière neuves pour Peugeot 307 et 308.",
+      priceFcfa: 18000, condition: "NEUF", stock: 12, category: "freinage", image: img("plaquettes-arriere-307-308"),
+      compat: [{ model: "Peugeot 307", yearFrom: 2001, yearTo: 2008 }, { model: "Peugeot 308", yearFrom: 2007, yearTo: 2021 }] },
+    { name: "Rotule de suspension Mercedes", slug: "rotule-suspension-mercedes", sku: "ROT-MER-104",
+      description: "Rotule de suspension neuve pour Mercedes (190, 250 et modèles proches). Précisez le modèle et l'année en commandant.",
+      priceFcfa: 20000, condition: "NEUF", stock: 6, category: "suspension", image: img("rotule-mercedes"),
+      compat: [{ model: "Mercedes 190", yearFrom: 1982, yearTo: 1993 }, { model: "Mercedes 250", yearFrom: 1985, yearTo: 1995 }] },
+    { name: "Rotule de suspension Peugeot 405", slug: "rotule-suspension-peugeot-405", sku: "ROT-405-105",
+      description: "Rotule de suspension neuve pour Peugeot 405, vendue à l'unité avec écrou.",
+      priceFcfa: 15000, condition: "NEUF", stock: 8, category: "suspension", image: img("rotule-405"),
+      compat: [{ model: "Peugeot 405", yearFrom: 1987, yearTo: 1997 }] },
+    { name: "Rotule de direction Peugeot 307", slug: "rotule-direction-peugeot-307", sku: "ROT-307-106",
+      description: "Rotule de direction neuve pour Peugeot 307, vendue à l'unité. Parallélisme recommandé après pose.",
+      priceFcfa: 15000, condition: "NEUF", stock: 8, category: "suspension", image: img("rotule-307"),
+      compat: [{ model: "Peugeot 307", yearFrom: 2001, yearTo: 2008 }] },
+    { name: "Rotule de suspension Peugeot 308", slug: "rotule-suspension-peugeot-308", sku: "ROT-308-107",
+      description: "Rotule de suspension neuve pour Peugeot 308, vendue à l'unité avec écrou.",
+      priceFcfa: 18000, condition: "NEUF", stock: 8, category: "suspension", image: img("rotule-308"),
+      compat: [{ model: "Peugeot 308", yearFrom: 2007, yearTo: 2021 }] },
+    { name: "Antibrouillard avant rond", slug: "antibrouillard-avant-rond", sku: "ANT-UNI-108",
+      description: "Phare antibrouillard avant rond neuf, vendu à l'unité. Donnez la marque et le modèle de votre voiture pour vérifier la compatibilité.",
+      priceFcfa: 25000, condition: "NEUF", stock: 6, category: "eclairage-audio", image: img("antibrouillard"), compat: [] },
+    { name: "Autoradio Bluetooth", slug: "autoradio-bluetooth", sku: "RAD-UNI-109",
+      description: "Autoradio 1 DIN avec Bluetooth, USB et radio FM. Pose possible à l'atelier.",
+      priceFcfa: 45000, condition: "NEUF", stock: 4, category: "eclairage-audio", image: img("autoradio"), compat: [] },
+    { name: "Croisillon moteur", slug: "croisillon-moteur", sku: "CRO-MOT-110",
+      description: "Croisillon de transmission moteur neuf, avec circlips. Précisez le véhicule pour la bonne dimension.",
+      priceFcfa: 20000, condition: "NEUF", stock: 6, category: "moteur", image: img("croisillon-moteur"), compat: [] },
+    { name: "Croisillon dynamo", slug: "croisillon-dynamo", sku: "CRO-DYN-111",
+      description: "Croisillon dynamo neuf. Précisez le véhicule pour la bonne dimension.",
+      priceFcfa: 15000, condition: "NEUF", stock: 6, category: "moteur", image: img("croisillon-dynamo"), compat: [] },
+    { name: "Joint de culasse Toyota", slug: "joint-culasse-toyota", sku: "JDC-TOY-112",
+      description: "Joint de culasse neuf d'origine Toyota. Précisez le modèle et la motorisation en commandant.",
+      priceFcfa: 35000, condition: "NEUF", stock: 5, category: "moteur", image: img("joint-culasse-toyota"),
+      compat: [{ model: "Toyota Corolla", yearFrom: 1998, yearTo: 2018 }, { model: "Toyota Hilux", yearFrom: 1997, yearTo: 2015 }] },
+    { name: "Joint de culasse Mitsubishi", slug: "joint-culasse-mitsubishi", sku: "JDC-MIT-113",
+      description: "Joint de culasse neuf pour Mitsubishi (Pajero, L200). Précisez la motorisation en commandant.",
+      priceFcfa: 35000, condition: "NEUF", stock: 5, category: "moteur", image: img("joint-culasse-mitsubishi"),
+      compat: [{ model: "Mitsubishi Pajero", yearFrom: 1990, yearTo: 2006 }, { model: "Mitsubishi L200", yearFrom: 1996, yearTo: 2015 }] },
+    { name: "Joint de culasse Peugeot 505", slug: "joint-culasse-peugeot-505", sku: "JDC-505-114",
+      description: "Joint de culasse neuf pour Peugeot 505. Précisez la motorisation (essence ou diesel) en commandant.",
+      priceFcfa: 30000, condition: "NEUF", stock: 5, category: "moteur", image: img("joint-culasse-505"),
+      compat: [{ model: "Peugeot 505", yearFrom: 1979, yearTo: 1992 }] },
+    { name: "Cartouche d'huile Mercedes", slug: "cartouche-huile-mercedes", sku: "CAR-MER-115",
+      description: "Cartouche de filtre à huile neuve pour Mercedes, avec joint. Précisez le modèle en commandant.",
+      priceFcfa: 12000, condition: "NEUF", stock: 15, category: "filtres", image: img("cartouche-huile-mercedes"),
+      compat: [{ model: "Mercedes Classe C", yearFrom: 2000, yearTo: 2021 }, { model: "Mercedes Classe E", yearFrom: 2002, yearTo: 2023 }] },
+    { name: "Cartouche d'huile Peugeot 307", slug: "cartouche-huile-peugeot-307", sku: "CAR-307-116",
+      description: "Cartouche de filtre à huile neuve pour Peugeot 307, avec joint.",
+      priceFcfa: 8000, condition: "NEUF", stock: 20, category: "filtres", image: img("cartouche-huile-307"),
+      compat: [{ model: "Peugeot 307", yearFrom: 2001, yearTo: 2008 }] },
+    { name: "Cartouche d'huile Peugeot 408", slug: "cartouche-huile-peugeot-408", sku: "CAR-408-117",
+      description: "Cartouche de filtre à huile neuve pour Peugeot 408, avec joint.",
+      priceFcfa: 10000, condition: "NEUF", stock: 15, category: "filtres", image: img("cartouche-huile-408"),
+      compat: [{ model: "Peugeot 408", yearFrom: 2010, yearTo: 2022 }] },
+    { name: "Cartouche d'huile Peugeot 406", slug: "cartouche-huile-peugeot-406", sku: "CAR-406-118",
+      description: "Cartouche de filtre à huile neuve pour Peugeot 406, avec joint.",
+      priceFcfa: 8000, condition: "NEUF", stock: 15, category: "filtres", image: img("cartouche-huile-406"),
+      compat: [{ model: "Peugeot 406", yearFrom: 1995, yearTo: 2004 }] },
+    { name: "Filtre à gazole DV6 (Peugeot / Citroën 1.6 HDi)", slug: "filtre-gazole-dv6", sku: "FIL-DV6-119",
+      description: "Filtre à gazole complet neuf pour moteurs DV6 1.6 HDi Peugeot et Citroën (réf. 1901.99).",
+      priceFcfa: 25000, condition: "NEUF", stock: 10, category: "filtres", image: img("filtre-gazole-dv6"),
+      compat: [{ model: "Peugeot 307", yearFrom: 2003, yearTo: 2008 }, { model: "Peugeot 308", yearFrom: 2007, yearTo: 2015 }, { model: "Citroën C4", yearFrom: 2004, yearTo: 2018 }] },
+    { name: "Filtre à gazole DV4 (Peugeot / Citroën 1.4 HDi)", slug: "filtre-gazole-dv4", sku: "FIL-DV4-120",
+      description: "Filtre à gazole neuf pour moteurs DV4 1.4 HDi Peugeot et Citroën, avec joint.",
+      priceFcfa: 20000, condition: "NEUF", stock: 10, category: "filtres", image: img("filtre-gazole-dv4"),
+      compat: [{ model: "Peugeot 208", yearFrom: 2012, yearTo: 2019 }, { model: "Citroën C3", yearFrom: 2009, yearTo: 2016 }] },
+    { name: "Phare avant Mercedes 190", slug: "phare-avant-mercedes-190", sku: "PHA-M190-121",
+      description: "Phare avant neuf pour Mercedes 190, vendu à l'unité. Précisez le côté (gauche ou droit) en commandant.",
+      priceFcfa: 60000, condition: "NEUF", stock: 4, category: "eclairage-audio", image: img("phare-mercedes-190"),
+      compat: [{ model: "Mercedes 190", yearFrom: 1982, yearTo: 1993 }] },
+    { name: "Phare avant Mercedes 250", slug: "phare-avant-mercedes-250", sku: "PHA-M250-122",
+      description: "Phare avant neuf pour Mercedes 250, vendu à l'unité. Précisez le côté (gauche ou droit) en commandant.",
+      priceFcfa: 60000, condition: "NEUF", stock: 4, category: "eclairage-audio", image: img("phare-mercedes-190"),
+      compat: [{ model: "Mercedes 250", yearFrom: 1985, yearTo: 1995 }] },
+    { name: "Patte moteur Mitsubishi", slug: "patte-moteur-mitsubishi", sku: "PAT-MIT-123",
+      description: "Patte (support) moteur neuve pour Mitsubishi. Précisez le modèle en commandant.",
+      priceFcfa: 30000, condition: "NEUF", stock: 5, category: "moteur", image: img("patte-moteur-mitsubishi"),
+      compat: [{ model: "Mitsubishi Pajero", yearFrom: 1990, yearTo: 2006 }, { model: "Mitsubishi L200", yearFrom: 1996, yearTo: 2015 }] },
+    { name: "Maître-cylindre d'embrayage Peugeot 307", slug: "maitre-cylindre-embrayage-peugeot-307", sku: "MCE-307-124",
+      description: "Maître-cylindre d'embrayage neuf pour Peugeot 307, prêt à poser.",
+      priceFcfa: 35000, condition: "NEUF", stock: 5, category: "moteur", image: img("maitre-cylindre-embrayage-307"),
+      compat: [{ model: "Peugeot 307", yearFrom: 2001, yearTo: 2008 }] },
+    { name: "Huile boîte automatique ATF 1L", slug: "huile-boite-automatique-atf-1l", sku: "HUI-ATF-125",
+      description: "Huile synthétique pour boîte de vitesses automatique, bidon de 1 litre.",
+      priceFcfa: 12000, condition: "NEUF", stock: 20, category: "huiles-liquides", image: img("huile-boite-automatique"), compat: [] },
+    { name: "Liquide lave-glace 5L", slug: "liquide-lave-glace-5l", sku: "LAV-5L-126",
+      description: "Liquide lave-glace prêt à l'emploi, bidon de 5 litres.",
+      priceFcfa: 5000, condition: "NEUF", stock: 20, category: "huiles-liquides", image: img("liquide-lave-glace"), compat: [] },
+  );
+
   for (const p of pieces) {
     const data = {
       name: p.name, slug: p.slug, description: p.description,
@@ -201,7 +318,7 @@ async function main() {
       });
     }
   }
-  console.log("Seed terminé : 8 pièces voitures françaises, anciennes pièces d'exemple masquées.");
+  console.log(`Seed terminé : ${pieces.length} pièces, anciennes pièces d'exemple masquées.`);
 }
 
 main().finally(() => prisma.$disconnect());

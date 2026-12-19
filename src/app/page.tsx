@@ -50,7 +50,7 @@ export default async function HomePage() {
           <h2 className="text-2xl font-black sm:text-3xl">Acheter par catégorie</h2>
           <Link href="/catalogue" className="shrink-0 text-sm font-semibold text-amber-300 hover:underline">Tout le catalogue →</Link>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {CATEGORIES.map((c, i) => (
             <Link key={c.slug} href={`/catalogue?categorie=${c.slug}`}
               className={`group relative overflow-hidden rounded-3xl border border-white/10 ${i === 0 ? "col-span-2 lg:col-span-1" : ""}`}>

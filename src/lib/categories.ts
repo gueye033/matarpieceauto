@@ -3,7 +3,10 @@ export const CATEGORIES = [
   { slug: "freinage", label: "Freinage", image: "/images/freinage.jpg", tagline: "Plaquettes, disques, étriers" },
   { slug: "suspension", label: "Suspension", image: "/images/suspension.jpg", tagline: "Amortisseurs, bras, rotules" },
   { slug: "pneus-jantes", label: "Pneus et jantes", image: "/images/pneus-jantes.jpg", tagline: "Pneus et jantes toutes tailles" },
-  { slug: "interieur", label: "Intérieur", image: "/images/interieur.jpg", tagline: "Phares, habitacle, équipements" },
+  { slug: "interieur", label: "Intérieur", image: "/images/interieur.jpg", tagline: "Habitacle et équipements" },
+  { slug: "filtres", label: "Filtres", image: "/images/moteur.jpg", tagline: "Cartouches d'huile, filtres à gazole" },
+  { slug: "eclairage-audio", label: "Éclairage et audio", image: "/images/hero.jpg", tagline: "Phares, antibrouillards, autoradios" },
+  { slug: "huiles-liquides", label: "Huiles et liquides", image: "/images/moteur.jpg", tagline: "Huile boîte auto, lave-glace" },
 ] as const;
 
 export function categoryImage(slugOrName?: string | null): string {
