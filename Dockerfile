@@ -13,12 +13,14 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # Images du site téléchargées au build si absentes (URLs sources stables)
 RUN apk add --no-cache curl && mkdir -p public/images/pieces && \
-  for pair in "hero 4488641 1920" "moteur 3807277 900" "freinage 4022545 900" "pneus-jantes 6870325 900" "interieur 10187158 900"; do \
+  for pair in "hero 4488641 1920" "moteur 4439588 900" "pneus-jantes 37350766 900" "interieur 4606346 900" "filtres 12555014 900" "eclairage-audio 4439585 900"; do \
     set -- $pair; \
     [ -s "public/images/$1.jpg" ] || curl -fsSL "https://images.pexels.com/photos/$2/pexels-photo-$2.jpeg?auto=compress&cs=tinysrgb&w=$3" -o "public/images/$1.jpg"; \
   done && \
   dl() { [ -s "$1" ] || curl -fsSL --retry 3 -A "Mozilla/5.0" "$2" -o "$1" || cp public/images/hero.jpg "$1"; }; \
-  dl public/images/suspension.jpg "https://suspensionhq.com/wp-content/uploads/2024/05/coil-spring-replacement-cost-768x432.jpg" && \
+  dl public/images/freinage.jpg "https://icep.at/wp-content/uploads/2021/02/Mechaniker_James-Mwangi-Muchinga_700.jpg" && \
+  dl public/images/suspension.jpg "https://africanmusings.com/wp-content/uploads/2023/11/mechanic-1.jpg" && \
+  dl public/images/huiles-liquides.jpg "https://cdnoil.ng/wp-content/uploads/2025/06/mech.png" && \
   dl public/images/pieces/phare-208.jpg "https://krik.bg/storage/li/11cfff/b977300a4e7495913128d9e72b11/lyava-predna-farove-peugeot-208-i-eu-org-komplekt-bez-defekti_13.jpg" && \
   dl public/images/pieces/alternateur-clio.jpg "https://5.imimg.com/data5/SELLER/Default/2025/9/547831200/KT/SD/TE/143634467/automotive-alternator-500x500.jpg" && \
   dl public/images/pieces/demarreur-308.jpg "https://www.metavparts.com.au/assets/alt_4/METAV7836.jpg" && \
