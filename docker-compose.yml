@@ -30,7 +30,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-matar}:${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans .env.production}@db:5432/${POSTGRES_DB:-matarpieceauto}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-matar}:${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans .env.production}@matarpieceauto-db-1:5432/${POSTGRES_DB:-matarpieceauto}?schema=public
       ADMIN_EMAIL: ${ADMIN_EMAIL:?Définir ADMIN_EMAIL dans .env.production}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Définir ADMIN_PASSWORD dans .env.production}
       SESSION_SECRET: ${SESSION_SECRET:?Définir SESSION_SECRET dans .env.production}
