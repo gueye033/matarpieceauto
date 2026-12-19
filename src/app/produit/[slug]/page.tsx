@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { productInclude } from "@/lib/products";
 import { formatFcfa, SITE_URL } from "@/lib/format";
 import { productWhatsappMessage, whatsappLink } from "@/lib/whatsapp";
+import { categoryImage } from "@/lib/categories";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +52,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             // eslint-disable-next-line @next/next/no-img-element
             <img key={img.id} src={img.url} alt={img.alt || p.name} className="w-full rounded-3xl object-cover" />
           )) : (
-            <div className="flex h-72 items-center justify-center rounded-3xl bg-zinc-800 text-6xl text-amber-400/60" aria-hidden>⚙</div>
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={categoryImage(p.category.slug)} alt={p.name} className="h-80 w-full rounded-3xl object-cover" />
           )}
         </div>
         <div className="space-y-4">

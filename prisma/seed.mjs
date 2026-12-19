@@ -105,6 +105,20 @@ async function main() {
         skipDuplicates: true,
       });
     }
+    // Image d'illustration locale (photo de la catégorie), idempotent :
+    // on ne crée l'image que si le produit n'en a encore aucune.
+    const imageCount = await prisma.productImage.count({ where: { productId: product.id } });
+    if (imageCount === 0) {
+      await prisma.productImage.create({
+        data: {
+          productId: product.id,
+          url: `/images/${p.category}.jpg`,
+          alt: p.name.replace("[EXEMPLE] ", ""),
+          isMain: true,
+          sortOrder: 0,
+        },
+      });
+    }
   }
   console.log("Seed de démonstration terminé (exemples à remplacer).");
 }

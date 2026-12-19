@@ -1,8 +1,32 @@
 @import "tailwindcss";
 
-body { background: #09090b; color: #fafafa; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+:root { --gold: #f5b51b; }
+html { scroll-behavior: smooth; }
+body {
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(245, 158, 11, 0.10), transparent 60%),
+    radial-gradient(700px 420px at -10% 30%, rgba(245, 158, 11, 0.05), transparent 60%),
+    #09090b;
+  color: #fafafa;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { letter-spacing: -0.02em; }
+::selection { background: rgba(245, 181, 27, 0.85); color: #09090b; }
 input, select, textarea { color-scheme: dark; }
-.field { @apply w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-zinc-50 outline-none focus:border-amber-400; }
+
+.field { @apply w-full rounded-xl border border-zinc-700 bg-zinc-900/90 px-3.5 py-2.5 text-zinc-50 outline-none transition placeholder:text-zinc-500 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30; }
 .label { @apply mb-1 block text-sm font-medium text-zinc-300; }
-.btn-gold { @apply rounded-full bg-amber-400 px-5 py-2.5 font-semibold text-zinc-950 transition hover:bg-amber-300 disabled:opacity-40; }
-.btn-ghost { @apply rounded-full border border-zinc-700 px-5 py-2.5 font-semibold text-zinc-100 transition hover:border-amber-400 hover:text-amber-300; }
+.btn-gold { @apply rounded-full bg-gradient-to-b from-amber-300 to-amber-500 px-5 py-2.5 font-bold text-zinc-950 shadow-lg shadow-amber-500/25 transition hover:from-amber-200 hover:to-amber-400 active:scale-95 disabled:opacity-40; }
+.btn-ghost { @apply rounded-full border border-zinc-700 bg-zinc-950/40 px-5 py-2.5 font-semibold text-zinc-100 transition hover:border-amber-400 hover:text-amber-300; }
+.eyebrow { @apply text-[11px] font-bold uppercase tracking-[0.22em] text-amber-400; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.7s ease both; }
+.rise-1 { animation-delay: 0.08s; } .rise-2 { animation-delay: 0.16s; } .rise-3 { animation-delay: 0.24s; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rise { animation: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}

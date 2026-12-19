@@ -11,6 +11,12 @@ WORKDIR /app
 RUN apk add --no-cache libc6-compat openssl
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# Images du site (Pexels, libres de droits) téléchargées au build si absentes
+RUN apk add --no-cache curl && mkdir -p public/images && \
+  for pair in "hero 4488641 1920" "moteur 3807277 900" "freinage 3806288 900" "suspension 6870328 900" "pneus-jantes 6870325 900" "interieur 10187158 900"; do \
+    set -- $pair; \
+    [ -s "public/images/$1.jpg" ] || curl -fsSL "https://images.pexels.com/photos/$2/pexels-photo-$2.jpeg?auto=compress&cs=tinysrgb&w=$3" -o "public/images/$1.jpg"; \
+  done
 # Variables publiques figées au build (surchageables via --build-arg / compose)
 ARG NEXT_PUBLIC_STORE_NAME="Matar Pièces Auto"
 ARG NEXT_PUBLIC_SITE_URL="http://localhost:3000"
